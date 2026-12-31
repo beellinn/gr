@@ -25,6 +25,10 @@ private:
 class GritboxEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
+    using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
+    using ComboAttachment  = juce::AudioProcessorValueTreeState::ComboAttachment;
+    using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;
+
     explicit GritboxEditor (GritboxProcessor&);
     ~GritboxEditor() override;
 
@@ -38,10 +42,6 @@ private:
     GritboxProcessor& processor;
     VioletLookAndFeel lnf;
     OrbVisualizerComponent orb;
-
-    using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
-    using ComboAttachment  = juce::AudioProcessorValueTreeState::ComboAttachment;
-    using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;
 
     juce::ComboBox presetBox;
     juce::TextButton arpModeButton { "ARP WINDOW" };
