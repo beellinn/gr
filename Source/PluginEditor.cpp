@@ -199,7 +199,7 @@ GritboxEditor::GritboxEditor (GritboxProcessor& p)
     arpPanel.addAndMakeVisible (arpStepLabel);
 
     using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
-    using ComboAtt  = juce::AudioProcessorValueTreeState::ComboAttachment;
+    using ComboAtt  = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
     using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
 
     auto bindSlider = [this] (juce::Slider& s, const char* id)
