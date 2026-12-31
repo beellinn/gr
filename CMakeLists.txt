@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(Gritbox VERSION 0.1.0)
+project(Gritbox VERSION 0.2.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -30,6 +30,8 @@ target_sources(Gritbox
     PRIVATE
         Source/PluginProcessor.h
         Source/PluginProcessor.cpp
+        Source/PluginEditor.h
+        Source/PluginEditor.cpp
 )
 
 target_compile_definitions(Gritbox
