@@ -71,7 +71,6 @@ void OrbVisualizerComponent::paint (juce::Graphics& g)
     const float rms  = processor.rmsLevel.load();
     phaseAnim += 0.03f + rms * 0.12f;
 
-    // Тепло/цвет узора меняется от холодного фиолетового к горячему маджента-белому
     juce::Colour coreColor = Palette::border.interpolatedWith (Palette::violet, juce::jlimit (0.0f, 1.0f, heat));
     coreColor = coreColor.interpolatedWith (Palette::hotMagenta, juce::jlimit (0.0f, 1.0f, (heat - 0.55f) * 2.2f));
 
@@ -81,7 +80,6 @@ void OrbVisualizerComponent::paint (juce::Graphics& g)
     g.setGradientFill (glow);
     g.fillEllipse (cx - baseR * 1.45f, cy - baseR * 1.45f, baseR * 2.9f, baseR * 2.9f);
 
-    // Кольцо-узор из буфера формы волны
     juce::Path pattern;
     const int pts = 128;
     for (int i = 0; i <= pts; ++i)
@@ -104,7 +102,6 @@ void OrbVisualizerComponent::paint (juce::Graphics& g)
     g.setColour (coreColor.withAlpha (0.95f));
     g.strokePath (pattern, juce::PathStrokeType (2.4f));
 
-    // Внутренняя геометрия (звезда/резонанс)
     juce::Path inner;
     const int spikes = 12;
     for (int i = 0; i < spikes * 2; ++i)
@@ -130,7 +127,6 @@ GritboxEditor::GritboxEditor (GritboxProcessor& p)
 
     addAndMakeVisible (orb);
 
-    // Пресеты
     const auto& presets = GritboxProcessor::getPresets();
     for (int i = 0; i < static_cast<int> (presets.size()); ++i)
         presetBox.addItem (presets[static_cast<size_t> (i)].name, i + 1);
@@ -142,7 +138,6 @@ GritboxEditor::GritboxEditor (GritboxProcessor& p)
     };
     addAndMakeVisible (presetBox);
 
-    // Кнопка переключения окна Arp
     arpModeButton.setClickingTogglesState (true);
     arpModeButton.onClick = [this]
     {
@@ -151,7 +146,6 @@ GritboxEditor::GritboxEditor (GritboxProcessor& p)
     };
     addAndMakeVisible (arpModeButton);
 
-    // Осцилляторы
     auto fillWave = [] (juce::ComboBox& cb)
     {
         cb.addItem ("Saw", 1);
@@ -171,27 +165,23 @@ GritboxEditor::GritboxEditor (GritboxProcessor& p)
     setupKnob (detune, "DETUNE");
     setupKnob (sub, "SUB");
 
-    // Poly / Mono / Glide
     playModeBox.addItem ("POLY", 1);
     playModeBox.addItem ("MONO", 2);
     playModeBox.addItem ("GLIDE", 3);
     addAndMakeVisible (playModeBox);
     setupKnob (glide, "GLIDE");
 
-    // Sat / Dist
     setupKnob (sat, "SAT");
     setupKnob (dist, "DIST");
     setupKnob (fold, "FOLD");
     setupKnob (bias, "BIAS");
     setupKnob (drive, "DRIVE");
 
-    // Фильтры
     setupKnob (cut1, "CUT 1");
     setupKnob (res1, "RES 1");
     setupKnob (cut2, "CUT 2");
     setupKnob (res2, "RES 2");
 
-    // Отдельное окно Arp
     addChildComponent (arpPanel);
     arpPanel.addAndMakeVisible (arpOnBtn);
     arpRateBox.addItemList ({ "1/2", "1/4", "1/8", "1/16", "1/16T" }, 1);
@@ -242,8 +232,7 @@ GritboxEditor::GritboxEditor (GritboxProcessor& p)
     bindSlider (arpOct, "arpOct");
     bindSlider (arpAccent, "arpAccent");
 
-    sliderAttachments.push_back (std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (
-        processor.apvts, "arpOn", arpOnBtn));
+    buttonAttachments.push_back (std::make_unique<ButtonAttachment> (processor.apvts, "arpOn", arpOnBtn));
 
     syncModeVisibility();
     startTimerHz (20);
@@ -306,7 +295,6 @@ void GritboxEditor::paint (juce::Graphics& g)
 {
     g.fillAll (Palette::bgDark);
 
-    // Верхняя панель
     g.setColour (Palette::violet);
     g.setFont (20.0f);
     g.drawText ("GRITBOX // VIOLET SHRED", 20, 12, 300, 30, juce::Justification::centredLeft);
@@ -326,38 +314,31 @@ void GritboxEditor::resized()
     presetBox.setBounds (640, 14, 210, 28);
     arpModeButton.setBounds (860, 14, 104, 28);
 
-    // Центральный круг-узор
     orb.setBounds (336, 152, 308, 308);
 
-    // Режим Poly / Mono / Glide между осцилляторами
     playModeBox.setBounds (332, 92, 160, 34);
     glide.setBounds (505, 84, 142, 60);
 
-    // OSC 1 (верхний левый)
     osc1WaveBox.setBounds (28, 88, 135, 30);
     osc1Oct.setBounds (175, 84, 118, 82);
     sub.setBounds (28, 156, 120, 96);
 
-    // OSC 2 (верхний правый)
     osc2WaveBox.setBounds (686, 88, 135, 30);
     osc2Oct.setBounds (832, 84, 118, 82);
     osc2Mix.setBounds (686, 156, 120, 96);
     detune.setBounds (820, 156, 120, 96);
 
-    // SAT / DIST (нижний левый)
     sat.setBounds (28, 392, 100, 96);
     dist.setBounds (136, 392, 100, 96);
     fold.setBounds (244, 392, 100, 96);
     bias.setBounds (80, 498, 110, 96);
     drive.setBounds (200, 498, 110, 96);
 
-    // DUAL FILTERS (нижний правый)
     cut1.setBounds (638, 392, 148, 100);
     res1.setBounds (800, 392, 148, 100);
     cut2.setBounds (638, 498, 148, 100);
     res2.setBounds (800, 498, 148, 100);
 
-    // Отдельное окно Arp
     arpPanel.setBounds (110, 72, 760, 510);
     arpOnBtn.setBounds (24, 20, 160, 36);
     arpRateBox.setBounds (204, 23, 140, 30);
