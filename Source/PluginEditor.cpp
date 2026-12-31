@@ -232,7 +232,8 @@ GritboxEditor::GritboxEditor (GritboxProcessor& p)
     bindSlider (arpOct, "arpOct");
     bindSlider (arpAccent, "arpAccent");
 
-    buttonAttachments.push_back (std::make_unique<ButtonAttachment> (processor.apvts, "arpOn", arpOnBtn));
+    buttonAttachments.push_back (std::make_unique<GritboxEditor::ButtonAttachment> (
+        processor.apvts, "arpOn", arpOnBtn));
 
     syncModeVisibility();
     startTimerHz (20);
