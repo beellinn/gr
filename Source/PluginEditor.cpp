@@ -198,13 +198,17 @@ GritboxEditor::GritboxEditor (GritboxProcessor& p)
     arpStepLabel.setColour (juce::Label::textColourId, Palette::lavender);
     arpPanel.addAndMakeVisible (arpStepLabel);
 
+    using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
+    using ComboAtt  = juce::AudioProcessorValueTreeState::ComboAttachment;
+    using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
+
     auto bindSlider = [this] (juce::Slider& s, const char* id)
     {
-        sliderAttachments.push_back (std::make_unique<SliderAttachment> (processor.apvts, id, s));
+        sliderAttachments.push_back (std::make_unique<SliderAtt> (processor.apvts, id, s));
     };
     auto bindCombo = [this] (juce::ComboBox& c, const char* id)
     {
-        comboAttachments.push_back (std::make_unique<ComboAttachment> (processor.apvts, id, c));
+        comboAttachments.push_back (std::make_unique<ComboAtt> (processor.apvts, id, c));
     };
 
     bindCombo (osc1WaveBox, "osc1Wave");
@@ -232,8 +236,7 @@ GritboxEditor::GritboxEditor (GritboxProcessor& p)
     bindSlider (arpOct, "arpOct");
     bindSlider (arpAccent, "arpAccent");
 
-    buttonAttachments.push_back (std::make_unique<GritboxEditor::ButtonAttachment> (
-        processor.apvts, "arpOn", arpOnBtn));
+    buttonAttachments.push_back (std::make_unique<ButtonAtt> (processor.apvts, "arpOn", arpOnBtn));
 
     syncModeVisibility();
     startTimerHz (20);
