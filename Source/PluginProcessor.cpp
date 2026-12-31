@@ -402,7 +402,6 @@ void GritboxProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     spec.maximumBlockSize = static_cast<juce::uint32> (samplesPerBlock);
     spec.numChannels = 2;
     combDelay.prepare (spec);
-    combDelay.setMaximumDelaySizeInSamples (4096);
     combDelay.reset();
     combFeedbackState = 0.0f;
 }
