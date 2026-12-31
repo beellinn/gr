@@ -199,7 +199,7 @@ GritboxEditor::GritboxEditor (GritboxProcessor& p)
     arpPanel.addAndMakeVisible (arpStepLabel);
 
     using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
-    using ComboAtt  = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
+    using ComboBoxAtt = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
     using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
 
     auto bindSlider = [this] (juce::Slider& s, const char* id)
@@ -208,7 +208,7 @@ GritboxEditor::GritboxEditor (GritboxProcessor& p)
     };
     auto bindCombo = [this] (juce::ComboBox& c, const char* id)
     {
-        comboAttachments.push_back (std::make_unique<ComboAtt> (processor.apvts, id, c));
+        comboAttachments.push_back (std::make_unique<ComboBoxAtt> (processor.apvts, id, c));
     };
 
     bindCombo (osc1WaveBox, "osc1Wave");
