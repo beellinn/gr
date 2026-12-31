@@ -25,10 +25,6 @@ private:
 class GritboxEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
-    using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
-    using ComboAttachment  = juce::AudioProcessorValueTreeState::ComboAttachment;
-    using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;
-
     explicit GritboxEditor (GritboxProcessor&);
     ~GritboxEditor() override;
 
@@ -67,9 +63,9 @@ private:
     juce::Slider arpGate, arpOct, arpAccent;
     juce::Label arpStepLabel;
 
-    std::vector<std::unique_ptr<SliderAttachment>> sliderAttachments;
-    std::vector<std::unique_ptr<ComboAttachment>> comboAttachments;
-    std::vector<std::unique_ptr<ButtonAttachment>> buttonAttachments;
+    std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliderAttachments;
+    std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ComboAttachment>> comboAttachments;
+    std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>> buttonAttachments;
 
     bool showArpWindow = false;
 
