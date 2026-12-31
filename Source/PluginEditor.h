@@ -41,6 +41,7 @@ private:
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
     using ComboAttachment  = juce::AudioProcessorValueTreeState::ComboAttachment;
+    using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;
 
     juce::ComboBox presetBox;
     juce::TextButton arpModeButton { "ARP WINDOW" };
@@ -68,6 +69,7 @@ private:
 
     std::vector<std::unique_ptr<SliderAttachment>> sliderAttachments;
     std::vector<std::unique_ptr<ComboAttachment>> comboAttachments;
+    std::vector<std::unique_ptr<ButtonAttachment>> buttonAttachments;
 
     bool showArpWindow = false;
 
