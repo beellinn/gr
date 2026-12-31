@@ -12,12 +12,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup CMake and Ninja
-        uses:aminya/setup-cmake@v1
-        with:
-          cmake-version: '3.28.x'
-        continue-on-error: true
-
       - name: Configure and Build
         shell: cmd
         run: |
@@ -29,7 +23,7 @@ jobs:
           set PROJECT_DIR=.
           if exist "gritbox-vst3\CMakeLists.txt" set PROJECT_DIR=gritbox-vst3
 
-          cmake -S "%PROJECT_DIR%" -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake -S "%PROJECT_DIR%" -B build -A x64
           cmake --build build --config Release --parallel
 
       - name: Package VST3
