@@ -49,13 +49,13 @@ struct GritPreset
 class GritVoice : public juce::MPESynthesiserVoice
 {
 public:
-    GritVoice();
+    GritVoice() = default;
     void prepare (double sampleRate);
-    void noteStarted (juce::MPENote note) override;
+    void noteStarted() override;
     void noteStopped (bool allowTailOff) override;
-    void notePressureChanged (juce::MPENote) override {}
-    void notePitchbendChanged (juce::MPENote note) override;
-    void noteTimbreChanged (juce::MPENote) override {}
+    void notePressureChanged() override {}
+    void notePitchbendChanged() override;
+    void noteTimbreChanged() override {}
     void noteKeyStateChanged() override {}
     void renderNextBlock (juce::AudioBuffer<float>& outputBuffer, int startSample, int numSamples) override;
 
@@ -92,7 +92,6 @@ class GritSynth : public juce::MPESynthesiser
 {
 public:
     void setPlayMode (int mode) { playMode = mode; }
-    void noteAddedToNoteStack (juce::MPENote newNote) override;
     void triggerArpStep (int midiNote, float velocity, float gateSec);
 private:
     int playMode = 0;
