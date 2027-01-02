@@ -10,16 +10,6 @@ namespace
         return std::tanh (x);
     }
 
-    int rateToStepsPerBeat (int rateIdx)
-    {
-        switch (rateIdx)
-        {
-            case 0: return 1; // 1/2? нет, 0.5 beat -> используем деление ниже
-            default: break;
-        }
-        return 4;
-    }
-
     double rateToBeats (int rateIdx)
     {
         switch (rateIdx)
@@ -32,12 +22,6 @@ namespace
             default: return 0.5;
         }
     }
-}
-
-GritVoice::GritVoice()
-{
-    for (int i = 0; i < 4; ++i)
-        setCurrentPlaybackSampleRate (44100.0);
 }
 
 void GritVoice::prepare (double sampleRate)
@@ -54,8 +38,9 @@ void GritVoice::prepare (double sampleRate)
     filter2R.setType (juce::dsp::StateVariableTPTFilterType::bandpass);
 }
 
-void GritVoice::noteStarted (juce::MPENote note)
+void GritVoice::noteStarted()
 {
+    const auto note = getCurrentlyPlayingNote();
     const int midi = note.initialNote;
     const float freq = static_cast<float> (juce::MidiMessage::getMidiNoteInHertz (midi));
     noteVel = juce::jlimit (0.1f, 1.0f, note.noteOnVelocity.asUnsignedFloat());
@@ -80,9 +65,9 @@ void GritVoice::noteStopped (bool)
     activeNote = -1;
 }
 
-void GritVoice::notePitchbendChanged (juce::MPENote note)
+void GritVoice::notePitchbendChanged()
 {
-    const double semitones = note.pitchbend.asSignedFloat() * 2.0;
+    const double semitones = getCurrentlyPlayingNote().pitchbend.asSignedFloat() * 2.0;
     pitchBendRatio = std::pow (2.0, semitones / 12.0);
 }
 
@@ -141,6 +126,7 @@ float GritVoice::wavefold (float x, float amount)
 
 float GritVoice::renderOsc (double& phase, int wave, double freq, double fmMod)
 {
+    juce::ignoreUnused (freq);
     const double p = std::fmod (phase + fmMod, 1.0);
     const double wrapped = p < 0.0 ? p + 1.0 : p;
     switch (wave)
@@ -248,16 +234,6 @@ void GritVoice::renderNextBlock (juce::AudioBuffer<float>& outputBuffer, int sta
     }
 }
 
-void GritSynth::noteAddedToNoteStack (juce::MPENote newNote)
-{
-    if (playMode == 0) return;
-    for (int i = 0; i < getNumVoices(); ++i)
-    {
-        if (auto* v = dynamic_cast<GritVoice*> (getVoice (i)))
-            v->noteStarted (newNote);
-    }
-}
-
 void GritSynth::triggerArpStep (int midiNote, float velocity, float gateSec)
 {
     for (int i = 0; i < getNumVoices(); ++i)
@@ -278,7 +254,7 @@ const std::vector<GritPreset>& GritboxProcessor::getPresets()
           0.0f, 0.0f, 0.0f, 0.0f, 0.0f, true, 14000.0f, 0.7f, 14000.0f, 0.7f, true,
           false, 2, 0, 0.5f, 1.0f, 0.0f, false, 0.0f, false, 0.0f, 0.0f, false, 0.0f, false, -12.0f, 2.0f },
 
-        // 1: СОТНЯ И ИНДАСТРИАЛ-БАС (темный перегруз, без кислоты)
+        // 1: ИНДАСТРИАЛ-БАС (темный перегруз, без кислоты)
         { "IRON SUB // IND-HIPHOP", 0, 1, -2.0f, -1.0f, 0.65f, 11.0f, 0.92f, 2, 85.0f,
           0.78f, 0.72f, 0.35f, 0.18f, 0.75f, false, 520.0f, 1.15f, 1150.0f, 0.85f, false,
           false, 3, 0, 0.6f, 1.0f, 0.4f, false, 0.15f, false, 0.1f, 0.25f, true, 0.14f, true, -14.0f, 4.5f },
@@ -321,11 +297,8 @@ GritboxProcessor::GritboxProcessor()
       apvts (*this, nullptr, "PARAMS", createParameterLayout())
 {
     for (int i = 0; i < 8; ++i)
-    {
-        auto* voice = new GritVoice();
-        synth.addVoice (voice);
-    }
-    synth.addSound (new juce::MPESound());
+        synth.addVoice (new GritVoice());
+
     setCurrentProgram (1);
 }
 
