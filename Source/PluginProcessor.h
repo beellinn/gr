@@ -2,77 +2,100 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_dsp/juce_dsp.h>
 #include <array>
+#include <atomic>
+#include <vector>
 
 struct GritPreset
 {
     const char* name;
-    float sub, osc1Wave, osc1Oct, osc2Wave, osc2Oct, osc2Mix, detune;
-    float fold, bias, drive, sat, dist;
-    float cut1, res1, cut2, res2;
-    float glide, playMode; // 0=Poly, 1=Mono, 2=Glide
-    float attack, decay, sustain, release;
-    float arpOn, arpRate, arpGate, arpOct, arpPattern, arpAccent;
+    int osc1Wave;
+    int osc2Wave;
+    float osc1Oct;
+    float osc2Oct;
+    float osc2Mix;
+    float detune;
+    float sub;
+    int playMode; // 0=POLY, 1=MONO, 2=LEGATO
+    float glide;
+    float sat;
+    float dist;
+    float fold;
+    float bias;
+    float drive;
+    bool distBypass;
+    float cut1;
+    float res1;
+    float cut2;
+    float res2;
+    bool filterBypass;
+    bool arpOn;
+    int arpRate;
+    int arpPattern;
+    float arpGate;
+    float arpOct;
+    float arpAccent;
+    bool chorusOn;
+    float chorusMix;
+    bool delayOn;
+    float delayMix;
+    float delayFeedback;
+    bool reverbOn;
+    float reverbMix;
+    bool compOn;
+    float compThreshold;
+    float compRatio;
 };
 
 class GritVoice : public juce::MPESynthesiserVoice
 {
 public:
     GritVoice();
-
-    void noteStarted() override;
-    void noteStopped (bool allowTailOff) override;
-    void notePressureChanged() override;
-    void notePitchbendChanged() override;
-    void noteTimbreChanged() override;
-    void noteKeyStateChanged() override {}
-
-    void renderNextBlock (juce::AudioBuffer<float>& outputBuffer, int startSample, int numSamples) override;
     void prepare (double sampleRate);
+    void noteStarted (juce::MPENote note) override;
+    void noteStopped (bool allowTailOff) override;
+    void notePressureChanged (juce::MPENote) override {}
+    void notePitchbendChanged (juce::MPENote note) override;
+    void noteTimbreChanged (juce::MPENote) override {}
+    void noteKeyStateChanged() override {}
+    void renderNextBlock (juce::AudioBuffer<float>& outputBuffer, int startSample, int numSamples) override;
 
-    // Ссылки на параметры
-    std::atomic<float>* subParam        = nullptr;
-    std::atomic<float>* osc1WaveParam   = nullptr;
-    std::atomic<float>* osc1OctParam    = nullptr;
-    std::atomic<float>* osc2WaveParam   = nullptr;
-    std::atomic<float>* osc2OctParam    = nullptr;
-    std::atomic<float>* osc2MixParam    = nullptr;
-    std::atomic<float>* detuneParam     = nullptr;
-    std::atomic<float>* foldParam       = nullptr;
-    std::atomic<float>* biasParam       = nullptr;
-    std::atomic<float>* driveParam      = nullptr;
-    std::atomic<float>* cut1Param       = nullptr;
-    std::atomic<float>* res1Param        = nullptr;
-    std::atomic<float>* cut2Param       = nullptr;
-    std::atomic<float>* res2Param       = nullptr;
-    std::atomic<float>* glideParam      = nullptr;
-    std::atomic<float>* playModeParam   = nullptr;
-    std::atomic<float>* attackParam     = nullptr;
-    std::atomic<float>* decayParam      = nullptr;
-    std::atomic<float>* sustainParam    = nullptr;
-    std::atomic<float>* releaseParam    = nullptr;
-
-    void setTargetFreq (double freqHz, bool glideEnabled);
+    void setSharedParams (int wave1, int wave2, float oct1, float oct2, float mix2,
+                          float detuneCents, float subLvl, int playMode, float glideMs,
+                          float satAmt, float distAmt, float foldAmt, float biasAmt, float driveAmt,
+                          bool distBypassed, float cut1Hz, float res1Q, float cut2Hz, float res2Q,
+                          bool filterBypassed);
+    void triggerArpNote (int midiNote, float velocity, float gateSec);
 
 private:
-    double currentSampleRate = 44100.0;
-    double phase1 = 0.0;
-    double phase2 = 0.0;
-    double subPhase = 0.0;
+    float renderOsc (double& phase, int wave, double freq, double fmMod);
+    float wavefold (float x, float amount);
 
-    double currentFreq = 110.0;
-    double targetFreq  = 110.0;
-    double glideCoeff  = 0.0;
+    double sr = 44100.0;
+    double phase1 = 0.0, phase2 = 0.0, phaseSub = 0.0, phaseFm = 0.0;
+    double currentFreq = 110.0, targetFreq = 110.0, pitchBendRatio = 1.0;
+    float envLevel = 0.0f;
+    bool gateHeld = false;
+    int activeNote = -1;
+    float noteVel = 0.8f;
+    double arpGateSamplesLeft = 0.0;
 
-    float currentPressure = 0.0f;
-    float currentTimbre   = 0.5f;
+    juce::dsp::StateVariableTPTFilter<float> filter1L, filter1R, filter2L, filter2R;
 
-    juce::ADSR ampEnv;
-    juce::dsp::StateVariableTPTFilter<float> filter1;
-    juce::dsp::StateVariableTPTFilter<float> filter2;
+    int pWave1 = 0, pWave2 = 1, pPlayMode = 0;
+    float pOct1 = 0.0f, pOct2 = 0.0f, pMix2 = 0.5f, pDetune = 8.0f, pSub = 0.4f;
+    float pGlideMs = 60.0f, pSat = 0.3f, pDist = 0.3f, pFold = 0.0f, pBias = 0.0f, pDrive = 0.2f;
+    bool pDistBypass = false, pFilterBypass = false;
+    float pCut1 = 1800.0f, pRes1 = 0.7f, pCut2 = 4200.0f, pRes2 = 0.7f;
+};
 
-    static float waveSample (double phase, int waveType);
-    static float wavefold (float x, float foldAmount, float bias);
-    void updateGlideCoeff (float glideSec);
+class GritSynth : public juce::MPESynthesiser
+{
+public:
+    void setPlayMode (int mode) { playMode = mode; }
+    void noteAddedToNoteStack (juce::MPENote newNote) override;
+    void triggerArpStep (int midiNote, float velocity, float gateSec);
+private:
+    int playMode = 0;
 };
 
 class GritboxProcessor : public juce::AudioProcessor
@@ -83,17 +106,16 @@ public:
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
-    bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
 
-    const juce::String getName() const override { return JucePlugin_Name; }
+    const juce::String getName() const override { return "Gritbox"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return 0.0; }
+    double getTailLengthSeconds() const override { return 1.5; }
 
     int getNumPrograms() override;
     int getCurrentProgram() override { return currentPresetIndex; }
@@ -104,41 +126,44 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    bool savePresetToFile (const juce::File& file);
+    bool loadPresetFromFile (const juce::File& file);
+
+    static const std::vector<GritPreset>& getPresets();
+
     juce::AudioProcessorValueTreeState apvts;
 
-    // Данные для визуализатора в редакторе
     static constexpr int scopeSize = 256;
     std::array<float, scopeSize> scopeBuffer {};
-    std::atomic<int> scopeWriteIndex { 0 };
     std::atomic<float> rmsLevel { 0.0f };
     std::atomic<float> heatLevel { 0.0f };
     std::atomic<int> arpCurrentStep { 0 };
 
-    static const std::array<GritPreset, 6>& getPresets();
-
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
-    void applyPreset (int index);
-    void processArp (int numSamples, juce::MidiBuffer& midiOut);
+    void updateArp (int numSamples, double bpm);
 
-    juce::MPESynthesiser synth;
+    GritSynth synth;
     double currentSampleRate = 44100.0;
     int currentPresetIndex = 0;
+    juce::String customPresetName;
 
-    // Состояние Arp
-    struct HeldNote { int note; float vel; };
-    std::vector<HeldNote> heldNotes;
-    int activeArpNote = -1;
-    double arpPhase = 0.0;
-    int arpStep = 0;
-    bool arpPingPongDown = false;
+    // Эффекты шины
+    juce::dsp::Chorus<float> chorus;
+    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine { 192000 };
+    juce::dsp::Reverb reverb;
+    juce::dsp::Compressor<float> compressor;
+    std::array<float, 2> delayFeedbackState { 0.0f, 0.0f };
 
-    // Состояние Mono/Glide
-    int lastMonoNote = -1;
+    // Состояние арпеджиатора
+    std::vector<int> heldNotes;
+    double arpPhaseSamples = 0.0;
+    int arpStepIndex = 0;
+    int arpPingDir = 1;
+    int arpLastNote = -1;
+    uint32_t rngState = 0x9E3779B9u;
 
-    // DSP шины эффектов (после микса голосов)
-    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> combDelay { 4096 };
-    float combFeedbackState = 0.0f;
+    std::atomic<int> scopeWriteIndex { 0 };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GritboxProcessor)
 };
